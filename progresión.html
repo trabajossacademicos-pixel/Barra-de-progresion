@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>L'Hexagone - Barre de progression des tâches (XP)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+        body {
+            background-color: #3e4444; /* Gris oscuro industrial nave */
+            background-image: radial-gradient(#4f5b5b 1px, transparent 1px);
+            background-size: 30px 30px;
+            font-family: 'VT323', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .task-interface {
+            background-color: #242424;
+            width: 1100px;
+            padding: 25px;
+            border: 6px solid #111;
+            border-radius: 5px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.7);
+        }
+
+        h1 {
+            color: #fff;
+            margin: 0 0 30px 0;
+            font-size: 2.2em;
+            text-align: center;
+            border-bottom: 2px solid #444;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .team-container {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .team-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* --- NUEVO CREWMATE DETALLADO (ESTILO REAL) --- */
+        .crewmate-wrapper {
+            width: 40px;
+            height: 50px;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .crewmate-body {
+            width: 100%;
+            height: 100%;
+            background-color: var(--main-color);
+            border: 3px solid #000;
+            border-radius: 12px 12px 8px 8px;
+            position: absolute;
+            box-sizing: border-box;
+            /* Sombra inferior del cuerpo (Oscuridad) */
+            box-shadow: inset 0 -6px 0 rgba(0,0,0,0.3);
+        }
+
+        /* Brillo superior del cuerpo (Luz) */
+        .crewmate-body::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 80%;
+            height: 35%;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px 8px 0 0;
+        }
+
+        /* Visor Realista */
+        .visor {
+            width: 25px;
+            height: 15px;
+            background-color: #72a5af; /* Tono base visor */
+            border: 3px solid #000;
+            border-radius: 8px;
+            position: absolute;
+            top: 10px;
+            right: -6px;
+            z-index: 10;
+            overflow: hidden;
+        }
+        /* Sombra inferior del visor */
+        .visor::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40%;
+            background-color: #53818a;
+        }
+        /* Reflejo de luz en el visor */
+        .visor-light {
+            width: 8px;
+            height: 3px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 2px;
+            position: absolute;
+            top: 2px;
+            left: 3px;
+            z-index: 11;
+        }
+
+        /* Mochila Realista */
+        .backpack {
+            width: 12px;
+            height: 30px;
+            background-color: var(--main-color);
+            border: 3px solid #000;
+            border-radius: 4px 0 0 4px;
+            position: absolute;
+            top: 10px;
+            left: -8px;
+            /* Sombra inferior de la mochila */
+            box-shadow: inset 0 -4px 0 rgba(0,0,0,0.3);
+        }
+        /* Brillo superior de la mochila */
+        .backpack::before {
+            content: '';
+            position: absolute;
+            top: 1px;
+            left: 1px;
+            width: 70%;
+            height: 30%;
+            background: rgba(255,255,255,0.15);
+            border-radius: 2px 0 0 0;
+        }
+
+        /* --- FIN DETALLES AVATAR --- */
+
+        .progress-box {
+            flex-grow: 1;
+            position: relative;
+        }
+
+        .labels {
+            display: flex;
+            justify-content: space-between;
+            color: #eee;
+            font-size: 1.3em;
+            margin-bottom: 2px;
+        }
+
+        .bar-outer {
+            background: #111;
+            height: 30px;
+            border: 3px solid black;
+            position: relative;
+            display: flex;
+            align-items: center;
+            overflow: visible;
+        }
+
+        /* Líneas de hitos de rango (550 y 750) */
+        .marker {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background-color: rgba(255, 255, 255, 0.8);
+            z-index: 10;
+        }
+        /* Posiciones calculadas: (XP / 925) * 100 */
+        .m-550 { left: 59.45%; } 
+        .m-750 { left: 81.08%; } 
+
+        .marker-label {
+            position: absolute;
+            top: -20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .m-550 .marker-label { color: #bdc3c7; text-shadow: 0 0 5px #fff; } /* Plata */
+        .m-750 .marker-label { color: #f1c40f; text-shadow: 0 0 8px #f1c40f; } /* Oro */
+
+        /* Marcas de tramos de 100 XP */
+        .tick {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background-color: rgba(255, 255, 255, 0.2);
+            z-index: 5;
+        }
+
+        .bar-inner {
+            height: 100%;
+            width: 0%;
+            transition: width 0.7s ease-in-out, background-color 0.3s ease;
+            z-index: 2;
+        }
+
+        .xp-counter {
+            font-weight: bold;
+            margin-left: 10px;
+            min-width: 110px;
+            font-size: 1.4em;
+            text-align: right;
+        }
+
+        .inputs {
+            display: flex;
+            gap: 5px;
+            margin-left: 10px;
+        }
+
+        input {
+            width: 60px;
+            background: #000;
+            border: 1px solid #444;
+            color: #fff;
+            font-family: 'VT323', monospace;
+            text-align: center;
+            font-size: 1.2em;
+            border-radius: 3px;
+        }
+        input:focus { border-color: #00ff41; outline: none; }
+
+        button {
+            background: #00ff41;
+            color: #000;
+            border: none;
+            padding: 3px 10px;
+            font-family: 'VT323', monospace;
+            cursor: pointer;
+            border-radius: 3px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+        button:hover { background: #2ecc71; }
+
+    </style>
+</head>
+<body>
+
+<div class="task-interface">
+    <h1>Barre de progression des tâches (XP)</h1>
+    <div id="container" class="team-container"></div>
+</div>
+
+<script>
+    // Configuración de equipos con sus colores hexadecimales oficiales de Among Us
+    const config = [
+        { id: 'jaune', t: 'JAUNE', color: '#f5f512' },
+        { id: 'blanc', t: 'BLANC', color: '#ffffff' },
+        { id: 'violet', t: 'VIOLET', color: '#6b2fbb' },
+        { id: 'bleu', t: 'BLEU', color: '#132ed2' },
+        { id: 'vert', t: 'VERT', color: '#117f2d' }
+    ];
+
+    const TOTAL = 925;
+
+    function refresh(id, teamColor) {
+        const inputEl = document.getElementById(`in-${id}`);
+        const val = Math.min(TOTAL, Math.max(0, inputEl.value));
+        inputEl.value = val;
+
+        const pct = (val / TOTAL) * 100;
+        
+        const fillEl = document.getElementById(`fill-${id}`);
+        fillEl.style.width = pct + "%";
+        fillEl.style.backgroundColor = teamColor;
+        // Brillo adaptado a cada color
+        fillEl.style.boxShadow = `0 0 15px ${teamColor}`;
+
+        const countEl = document.getElementById(`count-${id}`);
+        countEl.innerText = val + " / " + TOTAL + " XP";
+        countEl.style.color = teamColor;
+        countEl.style.textShadow = `0 0 5px ${teamColor}`;
+    }
+
+    const root = document.getElementById('container');
+    config.forEach(s => {
+        // Generar HTML para cada equipo con el nuevo diseño de avatar detallado
+        root.innerHTML += `
+            <div class="team-row">
+                <div class="crewmate-wrapper" style="--main-color: ${s.color};">
+                    <div class="backpack"></div>
+                    <div class="crewmate-body"></div>
+                    <div class="visor">
+                        <div class="visor-light"></div>
+                    </div>
+                </div>
+                
+                <div class="progress-box">
+                    <div class="labels">
+                        <span>ÉQUIPE ${s.t}</span>
+                    </div>
+                    <div class="bar-outer" id="bar-outer-${s.id}">
+                        <div class="marker m-550"><span class="marker-label">MEMBRE</span></div>
+                        <div class="marker m-750"><span class="marker-label">COMMANDANT</span></div>
+                        
+                        <div id="fill-${s.id}" class="bar-inner"></div>
+                    </div>
+                </div>
+                
+                <div class="xp-counter" id="count-${s.id}">0 / ${TOTAL} XP</div>
+                
+                <div class="inputs">
+                    <input type="number" id="in-${s.id}" value="0" min="0" max="${TOTAL}">
+                    <button class="active-btn" onclick="refresh('${s.id}', '${s.color}')">OK</button>
+                </div>
+            </div>
+        `;
+    });
+
+    // Generar las marcas de tramos de 100 XP para todas las barras
+    config.forEach(s => {
+        const barOuter = document.getElementById(`bar-outer-${s.id}`);
+        for (let xp = 100; xp < TOTAL; xp += 100) {
+            const tickPct = (xp / TOTAL) * 100;
+            const tickHtml = `<div class="tick" style="left: ${tickPct}%;"></div>`;
+            barOuter.insertAdjacentHTML('beforeend', tickHtml);
+        }
+    });
+
+    // Inicializar barras a 0 para aplicar estilos iniciales
+    config.forEach(s => refresh(s.id, s.color));
+
+</script>
+
+</body>
+</html>
